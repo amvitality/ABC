@@ -1,0 +1,335 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You — A Little Pause for Teachers</title>
+  <style>
+    :root{
+      --bg:#eaf6f3; --card:#ffffff; --accent:#2b8a78; --muted:#6b7280; --glass: rgba(255,255,255,0.65);
+      --radius:18px; --max-width:1100px;
+      --safe-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{font-family:var(--safe-font); margin:0; background:linear-gradient(180deg,var(--bg),#f6fbfa); color:#0f172a; -webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--max-width); margin:32px auto; padding:24px}header{display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#7ccfb6,#2b8a78);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 6px 18px rgba(43,138,120,0.18)}
+h1{margin:0;font-size:20px}
+p.lead{margin:0;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:1fr 380px;gap:20px;margin-top:22px}
+
+/* main card */
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.9), var(--card)); border-radius:var(--radius); padding:20px; box-shadow:0 10px 30px rgba(12,15,20,0.06)}
+
+.hero{height:320px;border-radius:14px; overflow:hidden; position:relative; display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:white}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,23,17,0.12), rgba(11,23,17,0.5));mix-blend-mode:multiply}
+.hero .greeting{position:relative;z-index:2}
+.greeting h2{margin:0;font-size:28px}
+.greeting p{margin:6px 0 0;color:rgba(255,255,255,0.9)}
+
+.affirmations{display:flex;gap:12px;align-items:center;margin-top:14px}
+.chip{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:999px;font-weight:600}
+
+/* right column */
+.sidebar .small{font-size:13px;color:var(--muted);margin-bottom:8px}
+.control{display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:var(--muted)}
+input[type=range]{width:100%}
+
+button.btn{background:var(--accent);color:white;padding:10px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid rgba(11,23,17,0.07);padding:8px;border-radius:10px}
+
+.quote{font-style:italic;padding:14px;border-left:4px solid rgba(43,138,120,0.14);color:#06352f;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4))}
+
+.messages{margin-top:14px;display:grid;gap:10px}
+.message{padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#f4fffb);box-shadow:0 4px 14px rgba(11,23,17,0.04)}
+
+footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+/* responsive */
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+/* subtle animations */
+.pulse{animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.01)}100%{transform:scale(1)}}
+
+/* accessibility */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">❤</div>
+        <div>
+          <h1>For You — A gentle website</h1>
+          <p class="lead">Small comforts, short breaks, and quiet encouragement — designed for teachers.</p>
+        </div>
+      </div>
+      <div style="margin-left:auto; display:flex; gap:10px; align-items:center">
+        <button class="ghost" id="themeToggle">Toggle Calm Mode</button>
+      </div>
+    </header><div class="grid">
+  <main>
+    <section class="card">
+      <div id="hero" class="hero" role="img" aria-label="calming nature background">
+        <div class="greeting">
+          <h2 id="greetText">Hello, Teacher</h2>
+          <p id="subGreet">You're doing important work. Take a moment — breathe.</p>
+          <div class="affirmations" id="affirmationChips">
+            <div class="chip">You matter</div>
+            <div class="chip">You inspire</div>
+            <div class="chip">You are seen</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1">
+          <div class="quote" id="quoteText">"Teaching is the one profession that creates all other professions."</div>
+        </div>
+        <div style="width:220px">
+          <div class="small">Daily reminder</div>
+          <button class="btn" id="dailyAffirm">Show today's note</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1">
+          <div class="small">Comforting messages</div>
+          <div class="messages" id="messages">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div style="width:260px">
+          <div class="small">Break timer</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="workMinutes" type="number" min="5" max="180" value="25" style="width:80px;padding:8px;border-radius:8px;border:1px solid #e6eef0"> <span style="color:var(--muted)">min focus</span>
+          </div>
+          <div style="margin-top:8px; display:flex;gap:8px">
+            <button class="btn" id="startTimer">Start</button>
+            <button class="ghost" id="stopTimer">Stop</button>
+          </div>
+          <div style="margin-top:10px;color:var(--muted)" id="timerDisplay">Not running</div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>
+      <div>Tip: set the name below so the site becomes personal — personalized content increases emotional connection.</div>
+    </footer>
+  </main>
+
+  <aside class="sidebar">
+    <div class="card">
+      <div class="small">Personalize</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="nameInput" placeholder="Her name (e.g., Ms. Cruz)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #e6eef0">
+        <button class="btn" id="saveName">Save</button>
+      </div>
+
+      <div style="margin-top:12px" class="small">Comfort settings</div>
+      <div class="control">
+        <label>Affirmation frequency (mins)</label>
+        <input id="affirmFreq" type="range" min="5" max="120" value="30">
+        <label>Enable gentle chime for breaks</label>
+        <input id="chimeToggle" type="checkbox" checked>
+      </div>
+
+      <div style="margin-top:12px" class="small">Inspiration</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="inspireNow">Inspire me</button>
+        <button class="ghost" id="thankYou">You are beautiful</button>
+      </div>
+
+      <div style="margin-top:12px" class="small">Quick actions</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="ghost" id="microBreak">Take 1-min stretch</button>
+        <button class="ghost" id="natureMoment">30s nature pause</button>
+      </div>
+
+    </div>
+
+    <div style="height:18px"></div>
+    <div class="card">
+      <div class="small">Additional Notes</div>
+      <ul style="padding-left:18px;color:var(--muted);font-size:13px">
+        <li>I made this on a random day. Finished today. Nov. 15 :).</li>
+        <li>A.M.V. <3 </li>
+        <li>Ganda mo lagi. :)</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+  </div>  <script>
+    // --- Small dataset ---
+    const affirmations = [
+      "You make a difference.",
+      "Your patience changes lives.",
+      "Breaks are productive too — take one.",
+      "Your kindness seeds confidence.",
+      "You are more capable than you know."
+    ];
+
+    const comforting = [
+      "Remember to breathe: a long inhale, and a soft exhale.",
+      "It's okay to not be perfect today.",
+      "Your students see the care you give.",
+      "Small wins count — celebrate them.",
+    ];
+
+    const inspo = [
+      "" + "" + "The best teachers are those who show you where to look, but don't tell you what to see. — Alexandra K. Trenfor", 
+      "" + "" + "A teacher affects eternity; he can never tell where his influence stops. — Henry Adams",
+      "Your energy shapes the room. Keep showing up.",
+      "Every day is an opportunity to light a spark."
+    ];
+
+    // DOM refs
+    const messagesEl = document.getElementById('messages');
+    const quoteEl = document.getElementById('quoteText');
+    const hero = document.getElementById('hero');
+    const greetText = document.getElementById('greetText');
+
+    // personalization
+    const nameInput = document.getElementById('nameInput');
+    const saveName = document.getElementById('saveName');
+
+    function renderMessages(){
+      messagesEl.innerHTML = '';
+      comforting.forEach(m => {
+        const d = document.createElement('div'); d.className='message'; d.textContent=m; messagesEl.appendChild(d);
+      });
+    }
+    renderMessages();
+
+    // set calming background (digital nature)
+    const natureImages = [
+      'linear-gradient(180deg, rgba(0,64,43,0.5), rgba(0,72,50,0.6)), url(https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=60)',
+      'linear-gradient(180deg, rgba(22,43,34,0.45), rgba(11,23,17,0.5)), url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=60)'
+    ];
+    hero.style.background = `${natureImages[0]} center/cover no-repeat`;
+
+    // Save name to localStorage to persist between visits
+    saveName.addEventListener('click', ()=>{
+      const n = nameInput.value.trim();
+      if(n){
+        localStorage.setItem('herName', n);
+        greetText.textContent = `Hello, ${n}`;
+        quoteEl.textContent = `You're doing beautiful work, ${n}.`;
+      }
+    });
+    // load persisted
+    if(localStorage.getItem('herName')){
+      const n = localStorage.getItem('herName'); nameInput.value=n; greetText.textContent=`Hello, ${n}`; quoteEl.textContent=`You're doing beautiful work, ${n}.`;
+    }
+
+    // affirmation cycling
+    let affIndex = 0;
+    const affirmFreqInput = document.getElementById('affirmFreq');
+    function showAffirm(){
+      const text = affirmations[affIndex % affirmations.length];
+      quoteEl.textContent = text; affIndex++;
+    }
+    document.getElementById('dailyAffirm').addEventListener('click', showAffirm);
+
+    // microbreaks: 1-min guided stretch
+    document.getElementById('microBreak').addEventListener('click', ()=>{
+      startGuidedStretch();
+    });
+
+    document.getElementById('natureMoment').addEventListener('click', ()=>{
+      startNaturePause();
+    });
+
+    document.getElementById('inspireNow').addEventListener('click', ()=>{
+      const q = inspo[Math.floor(Math.random()*inspo.length)]; quoteEl.textContent = q;
+    });
+
+    document.getElementById('thankYou').addEventListener('click', ()=>{
+      const n = localStorage.getItem('herName') || 'you';
+      showToast(`${n}, you are always beautiful in my eyes.`);
+    });
+
+    // Timer (simple Pomodoro-like)
+    let timer=null; let remaining=0;
+    const timerDisplay = document.getElementById('timerDisplay');
+    document.getElementById('startTimer').addEventListener('click', ()=>{
+      const mins = Math.max(1, parseInt(document.getElementById('workMinutes').value || 25));
+      remaining = mins * 60; startTimerTick();
+    });
+    document.getElementById('stopTimer').addEventListener('click', ()=>{ stopTimer();});
+
+    function startTimerTick(){
+      stopTimer();
+      timerDisplay.textContent = formatTime(remaining);
+      timer=setInterval(()=>{
+        remaining--; timerDisplay.textContent = formatTime(remaining);
+        if(remaining<=0){ stopTimer(); onTimerEnd(); }
+      },1000);
+    }
+    function stopTimer(){ if(timer) clearInterval(timer); timer=null; timerDisplay.textContent='Not running'; }
+    function formatTime(s){ const m=Math.floor(s/60); const sec=s%60; return `${m}m ${String(sec).padStart(2,'0')}s`; }
+
+    function onTimerEnd(){ playChime(); showToast('Time for a break — take 5 minutes to breathe or step outside.'); }
+
+    // Gentle chime using WebAudio API
+    function playChime(){ try{
+      const ctx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(660,ctx.currentTime);
+      g.gain.setValueAtTime(0,ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.08, ctx.currentTime+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+1.4);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+1.5);
+    }catch(e){console.warn('audio failed',e)} }
+
+    // toast
+    function showToast(msg){
+      const t = document.createElement('div'); t.className='message pulse'; t.style.position='fixed'; t.style.right='22px'; t.style.bottom='22px'; t.style.maxWidth='320px'; t.style.zIndex=9999; t.textContent=msg; document.body.appendChild(t);
+      setTimeout(()=>{ t.style.transition='transform 0.4s, opacity 0.6s'; t.style.transform='translateY(12px)'; t.style.opacity='0'; },4200);
+      setTimeout(()=>{ t.remove(); },5200);
+    }
+
+    // guided stretch (simple 60s animation)
+    function startGuidedStretch(){
+      showToast('Stand up: reach arms overhead (15s) — gentle side stretches (15s) — breathe slowly (30s)');
+      // small visual cue
+      const orig = hero.style.filter; hero.style.transition='transform 0.6s, filter 0.6s'; hero.style.transform='scale(1.02)'; hero.style.filter='brightness(1.06)'; setTimeout(()=>{ hero.style.transform=''; hero.style.filter=orig; },6000);
+    }
+
+    // short nature pause (30s guided imagery)
+    function startNaturePause(){
+      const prev = quoteEl.textContent; quoteEl.textContent = 'Close your eyes — imagine soft leaves, a warm breeze, and a gentle stream... (30s)'; setTimeout(()=>{ quoteEl.textContent = prev; },30000);
+    }
+
+    // accessibility: keyboard shortcut to show affirmation (A), break (B)
+    window.addEventListener('keydown',(e)=>{
+      if(e.key.toLowerCase()==='a'){ showAffirm(); }
+      if(e.key.toLowerCase()==='b'){ startGuidedStretch(); }
+    });
+
+    // small onboarding
+    if(!localStorage.getItem('seenOnboard')){
+      showToast('Tip: press A for an affirmation, B for a quick stretch.'); localStorage.setItem('seenOnboard','1');
+    }
+
+    // Resize & theme toggle
+    document.getElementById('themeToggle').addEventListener('click', ()=>{
+      document.body.classList.toggle('dark'); if(document.body.classList.contains('dark')){
+        document.documentElement.style.setProperty('--bg','#071422'); document.documentElement.style.setProperty('--card','#05202b'); document.documentElement.style.setProperty('--accent','#6ad3b0'); document.documentElement.style.setProperty('--muted','#9fb6ad');
+      } else {
+        document.documentElement.style.setProperty('--bg','#eaf6f3'); document.documentElement.style.setProperty('--card','#ffffff'); document.documentElement.style.setProperty('--accent','#2b8a78'); document.documentElement.style.setProperty('--muted','#6b7280');
+      }
+    });
+
+  </script></body>
+</html>
